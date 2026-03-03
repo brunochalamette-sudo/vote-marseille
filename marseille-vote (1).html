@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vote Marseille 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F9F7F4;--white:#FFF;--text:#1C1C1E;--sub:#6E6E73;--border:#E8E4DE;
+  --accent:#1B4FCC;--sun:#C07A10;--green:#1A7A4A;--r:16px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:620px;margin:0 auto;padding:0 20px}
+.hidden{display:none!important}
+
+/* HEADER */
+.hdr{background:var(--white);border-bottom:1px solid var(--border);padding:16px 0;position:sticky;top:0;z-index:100}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;max-width:620px;margin:0 auto;padding:0 20px}
+.logo{font-family:'Libre Baskerville',serif;font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.hdr-meta{font-size:.7rem;color:var(--sub);text-align:right}
+
+/* PROGRESS */
+.prog-strip{background:var(--white);border-bottom:1px solid var(--border);padding:10px 20px;display:none}
+.prog-strip.on{display:block}
+.prog-row{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.prog-bar{flex:1;height:3px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.prog-lbl{font-size:.73rem;color:var(--sub);white-space:nowrap}
+
+/* PAGE */
+.page{padding:40px 0 80px}
+
+/* INTRO */
+.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.intro-title{font-family:'Libre Baskerville',serif;font-size:clamp(1.65rem,5vw,2.3rem);line-height:1.25;letter-spacing:-.02em;margin-bottom:16px}
+.intro-title em{font-style:italic;color:var(--sub)}
+.intro-body{color:var(--sub);font-size:.92rem;margin-bottom:28px;max-width:460px}
+.cands-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:32px}
+.cpill{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:9px}
+.cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cpill-name{font-size:.8rem;font-weight:600}
+.cpill-party{font-size:.68rem;color:var(--sub)}
+.btn-start{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:white;border:none;border-radius:11px;padding:13px 26px;font-family:'Inter',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.btn-start:hover{opacity:.88}
+.stats-row{display:flex;gap:28px;margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
+.stat-num{font-family:'Libre Baskerville',serif;font-size:1.5rem;font-weight:700;line-height:1}
+.stat-lbl{font-size:.73rem;color:var(--sub);margin-top:3px}
+
+/* QUESTION */
+.q-wrap{animation:fadeUp .26s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-tag{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--sub);margin-bottom:12px}
+.q-text{font-family:'Libre Baskerville',serif;font-size:1.15rem;line-height:1.5;margin-bottom:24px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:13px 15px;cursor:pointer;display:flex;align-items:flex-start;gap:11px;transition:border-color .13s,background .13s;font-family:'Inter',sans-serif;font-size:.87rem;color:var(--text);text-align:left;line-height:1.45}
+.opt:hover{border-color:#ABABBB}
+.opt.sel{border-color:var(--accent);background:#EEF2FC}
+.opt-radio{width:17px;height:17px;border:1.5px solid var(--border);border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .13s}
+.opt.sel .opt-radio{border-color:var(--accent);background:var(--accent)}
+.opt.sel .opt-radio::after{content:'';width:6px;height:6px;border-radius:50%;background:white}
+.nav{display:flex;gap:8px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.btn-nav{padding:10px 18px;border-radius:10px;font-family:'Inter',sans-serif;font-size:.87rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--sub);transition:all .13s}
+.btn-nav:hover{color:var(--text);border-color:#999}
+.btn-nav.primary{background:var(--accent);border-color:var(--accent);color:white;flex:1}
+.btn-nav.primary:hover{opacity:.88}
+.btn-nav.primary:disabled{opacity:.3;cursor:not-allowed}
+.btn-nav.ghost{visibility:hidden}
+
+/* RESULTS */
+.res-title{font-family:'Libre Baskerville',serif;font-size:1.45rem;letter-spacing:-.02em;margin-bottom:5px}
+.res-sub{font-size:.82rem;color:var(--sub);margin-bottom:28px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:9px 16px;font-size:.83rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:'Inter',sans-serif}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* RANKING */
+.winner{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:10px}
+.win-lbl{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sun);border:1px solid #E0C080;border-radius:6px;padding:3px 7px;display:inline-block;margin-bottom:14px}
+.win-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;color:white;flex-shrink:0;font-family:'Libre Baskerville',serif}
+.cm h3{font-size:.97rem;font-weight:700;margin-bottom:2px}
+.cm .party{font-size:.72rem;color:var(--sub)}
+.sc-big{margin-left:auto;font-family:'Libre Baskerville',serif;font-size:1.9rem;font-weight:700;line-height:1;text-align:right}
+.sc-lbl{font-size:.66rem;color:var(--sub);text-align:right}
+.mbar{background:#F0EEE8;border-radius:99px;height:4px;overflow:hidden}
+.mfill{height:100%;border-radius:99px;transition:width 1s ease .2s}
+.other{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:7px}
+.rnum{font-size:.73rem;font-weight:700;color:var(--sub);width:16px;text-align:center;flex-shrink:0}
+.oi{flex:1}
+.oi h4{font-size:.86rem;font-weight:600;margin-bottom:1px}
+.obar{background:#F0EEE8;border-radius:99px;height:3px;overflow:hidden;margin-top:5px}
+.ofill{height:100%;border-radius:99px}
+.opct{font-size:.86rem;font-weight:700;flex-shrink:0}
+
+/* SECTION CARD */
+.scard{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:22px;margin-top:10px}
+.scard h3{font-family:'Libre Baskerville',serif;font-size:.97rem;margin-bottom:18px}
+
+/* THEME GRID */
+.tgrid{display:flex;flex-direction:column;gap:11px}
+.trow{display:flex;align-items:center;gap:11px}
+.tlbl{font-size:.78rem;width:115px;flex-shrink:0;color:var(--sub)}
+.tbar{flex:1;background:#F0EEE8;border-radius:99px;height:4px;overflow:hidden}
+.tfill{height:100%;border-radius:99px}
+.tpct{font-size:.78rem;font-weight:600;width:30px;text-align:right;flex-shrink:0}
+
+/* RADAR */
+canvas{display:block;margin:0 auto}
+.r-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.rleg{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--sub)}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* DEBRIEF */
+.debrief-intro{font-size:.9rem;color:var(--sub);margin-bottom:20px;line-height:1.7}
+.debrief-cand{border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.dc-head{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;background:var(--white)}
+.dc-head:hover{background:#FAFAF8}
+.dc-score-pill{margin-left:auto;font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:99px;color:white;flex-shrink:0}
+.dc-chevron{font-size:.75rem;color:var(--sub);flex-shrink:0;transition:transform .2s}
+.dc-chevron.open{transform:rotate(180deg)}
+.dc-body{padding:0 16px;max-height:0;overflow:hidden;transition:max-height .6s ease,padding .4s ease}
+.dc-body.open{max-height:9999px;padding:4px 16px 16px}
+.dc-section{margin-bottom:14px}
+.dc-section-title{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.dc-list{display:flex;flex-direction:column;gap:6px}
+.dc-item{font-size:.82rem;padding:11px 13px;border-radius:10px;display:flex;align-items:flex-start;gap:8px}
+.dc-item-icon{flex-shrink:0;font-size:.85rem;margin-top:1px}
+.dc-item-text{flex:1;color:var(--text);display:flex;flex-direction:column;gap:5px}
+.dc-q{font-size:.82rem;font-weight:600;line-height:1.45;color:var(--text)}
+.dc-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.dc-badge{font-size:.72rem;padding:3px 8px;border-radius:6px;line-height:1.4;display:inline-block}
+.dc-badge.you{background:#E8F0FE;color:#1B4FCC;border:1px solid #C5D5F8}
+.dc-badge.cand{background:#F5F5F5;color:#444;border:1px solid #DDD}
+.dc-q{font-size:.82rem;font-weight:600;line-height:1.4;color:var(--text)}
+.dc-row{display:flex;flex-wrap:wrap;gap:5px}
+.dc-badge{font-size:.73rem;padding:3px 8px;border-radius:6px;line-height:1.4;display:inline-block}
+.dc-badge.you{background:#E8F0FE;color:#1B4FCC;border:1px solid #C5D5F8}
+.dc-badge.cand{background:#F0F0F0;color:#444;border:1px solid #DDD}
+.dc-item.agree{background:#EDF7EE;border-left:3px solid #1A7A4A}
+.dc-item.disagree{background:#FEF0F0;border-left:3px solid #C0392B}
+.dc-item.neutral{background:#F5F5F5;border-left:3px solid #C0C0C0}
+
+/* FICHE CANDIDAT */
+.fiche{border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;background:var(--white)}
+.fiche-head{display:flex;align-items:center;gap:14px;padding:18px;border-bottom:1px solid var(--border)}
+.fiche-title{flex:1}
+.fiche-title h3{font-size:1rem;font-weight:700;margin-bottom:2px}
+.fiche-title .party{font-size:.72rem;color:var(--sub)}
+.fiche-body{padding:16px}
+.fiche-slogan{font-family:'Libre Baskerville',serif;font-style:italic;font-size:.88rem;color:var(--sub);margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.fiche-section{margin-bottom:14px}
+.fiche-section-lbl{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.fiche-pills{display:flex;flex-wrap:wrap;gap:6px}
+.fpill{font-size:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 10px;line-height:1.3}
+.fiche-score-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.fiche-score-lbl{font-size:.75rem;color:var(--sub);flex:1}
+.fiche-score-val{font-family:'Libre Baskerville',serif;font-size:1.4rem;font-weight:700}
+.fiche-bar{flex:2;background:#F0EEE8;border-radius:99px;height:5px;overflow:hidden}
+.fiche-bar-fill{height:100%;border-radius:99px}
+
+/* SHARE */
+.share-sec{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:22px;margin-top:10px;text-align:center}
+.share-sec h3{font-family:'Libre Baskerville',serif;font-size:.97rem;margin-bottom:5px}
+.share-sec p{font-size:.8rem;color:var(--sub);margin-bottom:18px}
+.share-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.bshare{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:9px;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text);transition:all .13s}
+.bshare:hover{background:var(--white);border-color:#999}
+.bshare.copied{background:#EDF7EE;border-color:var(--green);color:var(--green)}
+.btn-restart{width:100%;margin-top:8px;padding:11px;background:none;border:1.5px solid var(--border);border-radius:11px;font-family:'Inter',sans-serif;font-size:.83rem;font-weight:600;color:var(--sub);cursor:pointer;transition:all .13s}
+.btn-restart:hover{color:var(--text);border-color:#999}
+
+footer{padding:22px 20px;text-align:center;font-size:.7rem;color:var(--sub);border-top:1px solid var(--border);line-height:1.8}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">Vote<span>Marseille</span></div>
+    <div class="hdr-meta">Municipales 2026<br>15 &amp; 22 mars</div>
+  </div>
+</header>
+
+<div class="prog-strip" id="prog-strip">
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">0 / 40</div>
+  </div>
+</div>
+
+<!-- ── INTRO ── -->
+<div id="s-intro" class="page">
+  <div class="wrap">
+    <div class="eyebrow">Aide au vote · Marseille 2026</div>
+    <h1 class="intro-title">Quel candidat <em>choisir</em> ?</h1>
+    <p class="intro-body">40 questions sur les vrais enjeux marseillais. À la fin : votre compatibilité avec chaque candidat, une analyse détaillée de vos convergences et divergences, et la fiche complète de chacun.</p>
+    <div class="cands-grid">
+      <div class="cpill"><div class="cdot" style="background:#0057A8"></div><div><div class="cpill-name">Benoît Payan</div><div class="cpill-party">Gauche plurielle (maire sortant)</div></div></div>
+      <div class="cpill"><div class="cdot" style="background:#003189"></div><div><div class="cpill-name">Franck Allisio</div><div class="cpill-party">Rassemblement National</div></div></div>
+      <div class="cpill"><div class="cdot" style="background:#C0392B"></div><div><div class="cpill-name">Sébastien Delogu</div><div class="cpill-party">La France Insoumise</div></div></div>
+      <div class="cpill"><div class="cdot" style="background:#1B6CA8"></div><div><div class="cpill-name">Martine Vassal</div><div class="cpill-party">Droite &amp; Centre</div></div></div>
+      <div class="cpill" style="grid-column:1/-1;max-width:195px"><div class="cdot" style="background:#555"></div><div><div class="cpill-name">Erwan Davoux</div><div class="cpill-party">Sans étiquette</div></div></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Commencer →</button>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">40</div><div class="stat-lbl">questions</div></div>
+      <div class="stat"><div class="stat-num">9</div><div class="stat-lbl">thèmes</div></div>
+      <div class="stat"><div class="stat-num">~8 min</div><div class="stat-lbl">durée estimée</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div id="s-quiz" class="page hidden">
+  <div class="wrap">
+    <div class="q-wrap" id="q-wrap">
+      <div class="q-tag" id="q-tag"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+      <div class="nav">
+        <button class="btn-nav ghost" id="btn-prev" onclick="prevQ()">← Retour</button>
+        <button class="btn-nav primary" id="btn-next" onclick="nextQ()" disabled>Suivant →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div id="s-results" class="page hidden">
+  <div class="wrap">
+    <h2 class="res-title">Vos résultats</h2>
+    <p class="res-sub" id="res-sub"></p>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('ranking',this)">Classement</button>
+      <button class="tab" onclick="switchTab('debrief',this)">Analyse détaillée</button>
+      <button class="tab" onclick="switchTab('fiches',this)">Fiches candidats</button>
+    </div>
+
+    <!-- RANKING TAB -->
+    <div id="tab-ranking">
+      <div id="results-list"></div>
+      <div class="scard">
+        <h3>Votre profil thématique</h3>
+        <div class="tgrid" id="theme-grid"></div>
+      </div>
+      <div class="scard">
+        <h3>Comparatif — Top 3</h3>
+        <canvas id="radarChart" width="270" height="270"></canvas>
+        <div class="r-legend" id="r-legend"></div>
+      </div>
+    </div>
+
+    <!-- DEBRIEF TAB -->
+    <div id="tab-debrief" class="hidden">
+      <p class="debrief-intro" id="debrief-intro"></p>
+      <div id="debrief-list"></div>
+    </div>
+
+    <!-- FICHES TAB -->
+    <div id="tab-fiches" class="hidden">
+      <div id="fiches-list"></div>
+    </div>
+
+    <div class="share-sec">
+      <h3>Inviter vos amis à faire le test</h3>
+      <p>Partagez le fichier <strong>marseille-vote.html</strong> avec votre résultat pour les inciter à voter.</p>
+      <div class="share-btns">
+        <button class="bshare" id="btn-copy" onclick="copyResult()">📋 Copier mon résultat</button>
+        <button class="bshare" onclick="shareWA()">💬 WhatsApp</button>
+        <button class="bshare" onclick="shareMail()">✉️ Email</button>
+      </div>
+    </div>
+    <button class="btn-restart" onclick="restart()">Recommencer le questionnaire</button>
+  </div>
+</div>
+
+<footer>
+  Sources : programmes officiels — iFRAP, Marsactu, Made in Marseille, France Bleu (février 2026)<br>
+  Outil indépendant et non partisan · Aucune donnée personnelle collectée
+</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// CANDIDATES
+// ═══════════════════════════════════════════
+const C=[
+  {name:"Benoît Payan",   short:"Payan",   party:"Gauche plurielle (PS, Écolos, PCF)", color:"#0057A8",
+   slogan:"Protéger, améliorer, transformer Marseille",
+   profil:"Maire sortant depuis 2020. Socialiste, soutenu par un large arc de la gauche. Son bilan est marqué par le plan école, la cantine gratuite étendue et la réforme de la police municipale. Se présente comme le candidat de la continuité et de l'expérience.",
+   priorites:["Doubler la police municipale (800 policiers)","Cantine gratuite pour 15 000 enfants","Encadrement des loyers","1er EHPAD public de Marseille","Ceinture verte anti-incendies","Gendarme du logement","Cité des femmes"],
+   pour:["Services publics de proximité renforcés","Logement social et encadrement des loyers","Prévention du narcotrafic par le social","École et périscolaire gratuit","Transition écologique"],
+   contre:["Pas de baisse d'impôts prévue","Pas de gratuité totale des transports","Continuité avec bilan contesté sur la propreté"]},
+
+  {name:"Franck Allisio", short:"Allisio", party:"Rassemblement National", color:"#003189",
+   slogan:"Marseille d'abord, les Marseillais d'abord",
+   profil:"Député RN de la 7e circonscription, soutenu par Marine Le Pen. Mise tout sur la sécurité maximale, la baisse des impôts et l'ordre. Propose un état d'urgence à Marseille pour le narcotrafic. Profil très ancré à droite sur les questions sociétales.",
+   priorites:["Triplement de la police municipale (2 000 agents)","4 000 caméras de surveillance","État d'urgence contre le narcotrafic","Baisse de 20% de la taxe foncière","Couvre-feu pour les mineurs","Uniforme à l'école","Audit financier triple de la Ville"],
+   pour:["Sécurité maximale et ordre public","Baisse des impôts locaux","Soutien aux commerçants","Lutte contre les squats","Attractivité économique"],
+   contre:["Mesures liberticides (couvre-feu, assignations)","Pas d'encadrement des loyers","Faible programme social","Pas de gratuité transports"]},
+
+  {name:"Sébastien Delogu",short:"Delogu",  party:"La France Insoumise + Vaï Marseille", color:"#C0392B",
+   slogan:"Marseille fière et populaire",
+   profil:"Député LFI des quartiers Nord, réélu en 2024 avec 60% des voix. 380 mesures structurées autour de la démocratie participative, la justice sociale et l'écologie. Veut supprimer la Métropole. Refus de l'union avec Payan. Le candidat le plus radical à gauche.",
+   priorites:["Gratuité totale des transports RTM","30 000 logements dont 70% sociaux","Supprimer la Métropole","Comités populaires de quartier","Police de proximité (pas de course aux effectifs)","Brigade municipale anti-mal-logement","Réquisition des logements vacants"],
+   pour:["Justice sociale et quartiers populaires","Logement social massif","Démocratie participative réelle","Transports gratuits pour tous","Écologie de terrain"],
+   contre:["Financement peu détaillé des 380 mesures","Suppression Métropole juridiquement complexe","Tensions judiciaires en cours","Refus d'union à gauche risqué"]},
+
+  {name:"Martine Vassal", short:"Vassal",  party:"Droite & Centre (LR, Renaissance, Horizons)", color:"#1B6CA8",
+   slogan:"Marseille, une ambition à la hauteur",
+   profil:"Présidente de la Métropole et du Département. Femme la plus puissante des Bouches-du-Rhône. Propose un 'seul mandat' de transformation. Plan Condorcet pour 60 écoles/an, Plan Canebière, état-major anti-violence. N'exclut pas un accord avec le RN au 2nd tour.",
+   priorites:["1 500 policiers municipaux + état-major anti-violence","Plan Condorcet : 60 écoles rénovées/an","Baisse de la taxe foncière","Plan Canebière (préemption locaux vacants)","Parc Borély du 22e siècle","Doublement des places en crèche","Audit de la SPEM"],
+   pour:["Investissements massifs dans les écoles","Sécurité renforcée avec coordination","Attractivité et tourisme","Bonne connaissance de la Métropole"],
+   contre:["Ouverture possible au RN au 2nd tour","Financement des mesures peu précisé","Continuité de la droite locale contestée","Pas d'encadrement des loyers"]},
+
+  {name:"Erwan Davoux",   short:"Davoux",  party:"Sans étiquette — Marseille pour Tous", color:"#555555",
+   slogan:"Marseille pour tous, par tous",
+   profil:"Ancien chargé de mission à l'Élysée (ère Sarkozy), ex-DGSE, ex-Conseil départemental. Profil technocrate-citoyen. Programme transpartisan très détaillé : gratuité RTM, label Made in Marseille, Tunnel du Rove, réforme de la gouvernance. Outsider aux 7-8% dans les sondages.",
+   priorites:["Gratuité totale de la RTM","Reprendre le contrôle de la RTM (régie municipale)","Rouvrir le Tunnel du Rove","Label Made in Marseille","Référendums d'initiative locale","Suspension des indemnités des élus absents","Médiathèques numériques dans chaque secteur"],
+   pour:["Réformes de gouvernance concrètes","Transports gratuits pour tous","Tourisme et culture innovants","Transparence électorale","Approche non partisane"],
+   contre:["Très faible dans les sondages (7-8%)","Peu de chances de passer au 2nd tour","Financement des mesures non chiffré","Profil peu connu du grand public"]},
+];
+
+const IC={Sécurité:"🛡",Logement:"🏠",Transports:"🚇",École:"📚",Environnement:"🌿",Social:"🤝",Économie:"💼",Gouvernance:"🏛",Société:"⚖️"};
+
+// ═══════════════════════════════════════════
+// 40 QUESTIONS — scores [Payan,Allisio,Delogu,Vassal,Davoux]
+// 2=accord fort, 1=partiel, 0=désaccord, -1=sans position
+// ═══════════════════════════════════════════
+const Q=[
+// SÉCURITÉ (8)
+{th:"Sécurité",
+ q:"La mairie doit viser au moins 1 500 policiers municipaux d'ici la fin du mandat (Marseille en a ~400 aujourd'hui).",
+ opts:["Oui, c'est le minimum vital","Oui, mais 800 suffisent dans un premier temps","Non, 600-700 bien formés suffisent","Non, la priorité c'est la prévention, pas les effectifs"],
+ sc:[[1,2,0,2,1],[2,1,1,1,2],[0,0,2,0,0],[0,0,1,0,1]]},
+
+{th:"Sécurité",
+ q:"Le narcotrafic se combat d'abord par le retour des services publics dans les quartiers Nord, pas uniquement par la répression.",
+ opts:["Oui, c'est la seule approche durable","Oui, mais les deux sont nécessaires","Non, la répression doit primer nettement","Non, il faut un état d'urgence immédiat"],
+ sc:[[2,0,2,1,2],[1,1,1,2,1],[0,2,0,0,0],[0,1,0,0,0]]},
+
+{th:"Sécurité",
+ q:"Doubler les caméras de vidéosurveillance à Marseille (objectif 4 000 caméras dont certaines avec IA).",
+ opts:["Oui, indispensable pour la sécurité","Oui, avec un cadre légal strict","Non, atteinte à la vie privée","Non, inefficace sur le crime organisé"],
+ sc:[[1,2,0,1,2],[1,1,1,1,1],[0,0,2,0,0],[0,0,0,1,0]]},
+
+{th:"Sécurité",
+ q:"Un couvre-feu pour les mineurs à partir de 22h dans certains quartiers est une mesure acceptable.",
+ opts:["Oui, pour protéger les jeunes","Oui, dans les zones les plus touchées","Non, mesure liberticide et inefficace","Non, c'est aux familles de décider"],
+ sc:[[0,2,0,0,0],[0,1,0,1,1],[2,0,2,2,2],[1,0,1,1,1]]},
+
+{th:"Sécurité",
+ q:"Les biens immobiliers saisis aux trafiquants doivent être restitués aux quartiers (associations, crèches, commerces).",
+ opts:["Oui, absolument — c'est symbolique et utile","Oui, sous conditions","Non, ils doivent renflouer le budget de la ville","Sans opinion"],
+ sc:[[2,1,0,1,0],[1,2,1,2,1],[0,0,1,0,0],[-1,-1,-1,-1,-1]]},
+
+{th:"Sécurité",
+ q:"Les familles de trafiquants de drogue dans des logements sociaux doivent pouvoir être expulsées.",
+ opts:["Oui, tolérance zéro","Oui, si les faits sont avérés par la justice","Non, punir la famille pour les actes d'un membre est injuste","Sans opinion"],
+ sc:[[0,2,0,1,0],[1,1,0,2,1],[2,0,2,0,2],[-1,-1,-1,-1,-1]]},
+
+{th:"Sécurité",
+ q:"La mairie doit créer une brigade anti-stups municipale spécialisée, en lien étroit avec la police nationale.",
+ opts:["Oui, la coordination est cruciale","Oui, mais avec des garde-fous","Non, c'est le rôle de la police nationale","Sans opinion"],
+ sc:[[2,2,0,2,1],[1,1,1,1,2],[0,0,1,0,0],[-1,-1,-1,-1,-1]]},
+
+{th:"Sécurité",
+ q:"Des médiateurs sociaux dans chaque quartier (rémunérés par la mairie) sont plus efficaces que davantage de policiers.",
+ opts:["Oui, les deux sont complémentaires mais les médiateurs d'abord","Oui, mais sans remplacer les policiers","Non, les médiateurs seuls ne suffisent pas","Non, seul l'ordre compte"],
+ sc:[[2,0,2,1,2],[1,1,1,2,1],[0,2,0,0,0],[0,1,0,0,0]]},
+
+// LOGEMENT (5)
+{th:"Logement",
+ q:"L'encadrement des loyers (plafonnement) doit être appliqué sur toute la ville de Marseille.",
+ opts:["Oui, urgence sociale","Oui, dans certains secteurs surchauffés","Non, cela va décourager l'investissement","Non, le marché doit s'autoréguler"],
+ sc:[[2,0,0,1,1],[1,2,2,1,1],[0,2,0,2,0],[0,1,0,1,0]]},
+
+{th:"Logement",
+ q:"Marseille doit construire 30 000 nouveaux logements dont 70% de logements sociaux d'ici 2030.",
+ opts:["Oui, c'est l'urgence absolue","Oui, mais moins ambitieux (50% de social)","Non, rénover l'existant d'abord","Non, trop interférer dans le marché"],
+ sc:[[1,0,2,1,1],[2,1,1,2,1],[0,1,0,0,2],[0,1,0,2,0]]},
+
+{th:"Logement",
+ q:"Les meublés touristiques (Airbnb) doivent être strictement limités pour préserver le parc résidentiel.",
+ opts:["Oui, contrôle très strict (max 60-90 jours/an)","Oui, mais en augmentant à 120 jours autorisés","Non, le tourisme est vital pour l'économie","Non, c'est aux propriétaires de décider"],
+ sc:[[2,0,0,1,1],[0,0,0,1,2],[2,2,2,0,0],[0,0,1,2,0]]},
+
+{th:"Logement",
+ q:"Les logements vacants doivent pouvoir être réquisitionnés par la mairie pour loger les familles dans le besoin.",
+ opts:["Oui, droit au logement avant tout","Oui, sous conditions strictes","Non, atteinte à la propriété privée","Sans opinion"],
+ sc:[[2,0,0,0,1],[1,1,2,0,1],[0,1,2,2,2],[-1,-1,-1,-1,-1]]},
+
+{th:"Logement",
+ q:"Un « permis de louer » obligatoire pour les propriétaires doit être progressivement étendu à toute la ville.",
+ opts:["Oui, pour protéger les locataires","Oui, dans les quartiers dégradés","Non, trop contraignant pour les propriétaires","Sans opinion"],
+ sc:[[2,0,0,1,1],[1,1,1,2,2],[0,1,1,0,0],[-1,-1,-1,-1,-1]]},
+
+// TRANSPORTS (5)
+{th:"Transports",
+ q:"La RTM doit être gratuite pour tous les Marseillais sans condition de ressources.",
+ opts:["Oui, droit fondamental à la mobilité","Oui, au moins pour les moins de 26 ans et les chômeurs","Non, la gratuité universelle est trop coûteuse","Non, des tarifs réduits suffisent"],
+ sc:[[1,0,2,0,2],[1,1,1,0,1],[0,2,0,1,1],[0,0,0,2,0]]},
+
+{th:"Transports",
+ q:"Le tramway doit être prolongé vers les quartiers Nord (Saint-Barthélémy, La Castellane) prioritairement.",
+ opts:["Oui, urgence de désenclavement","Oui, mais les bus exprès suffisent à court terme","Non, le centre-ville est prioritaire","Non, trop coûteux"],
+ sc:[[2,1,0,1,2],[2,2,2,2,2],[1,1,1,0,1],[0,0,0,1,0]]},
+
+{th:"Transports",
+ q:"Le tracé du tramway vers les Catalans (centre-ville) doit être suspendu car trop perturbateur pour la circulation.",
+ opts:["Oui, il faut l'arrêter","Oui, le revoir profondément","Non, il faut tenir l'engagement","Non, la tramway prime sur les voitures"],
+ sc:[[0,1,0,0,2],[1,2,1,1,2],[2,0,2,0,0],[0,0,0,1,1]]},
+
+{th:"Transports",
+ q:"Les trottinettes électriques en libre-service doivent être supprimées à Marseille.",
+ opts:["Oui, elles sont dangereuses et envahissantes","Oui, mais un référendum citoyen d'abord","Non, elles complètent utilement les transports","Non, il faut juste mieux les réguler"],
+ sc:[[1,1,0,1,1],[2,2,1,2,2],[0,1,1,0,0],[0,0,1,0,1]]},
+
+{th:"Transports",
+ q:"Le Tunnel du Rove (reliant Marseille à l'Étang de Berre, fermé depuis 1963) doit être rouvert.",
+ opts:["Oui, priorité pour désenclaver le Nord","Oui, mais faisabilité à étudier d'abord","Non, trop coûteux et peu utile","Sans opinion"],
+ sc:[[0,0,0,0,2],[1,1,1,1,2],[0,1,0,0,1],[-1,-1,-1,-1,-1]]},
+
+// ÉCOLE (5)
+{th:"École",
+ q:"Un plan massif de rénovation et construction des écoles marseillaises (objectif : 60 écoles/an) est une priorité.",
+ opts:["Oui, les écoles sont dans un état scandaleux","Oui, mais 40/an est déjà très ambitieux","Non, qualité pédagogique avant bâtiments","Non, c'est à l'État de financer"],
+ sc:[[2,2,0,2,1],[1,1,2,1,2],[1,1,1,0,1],[0,0,0,1,0]]},
+
+{th:"École",
+ q:"Le port de l'uniforme doit être expérimenté dans les écoles marseillaises.",
+ opts:["Oui, pour l'égalité et la discipline","Oui, dans les écoles qui le souhaitent","Non, liberté d'expression des enfants","Non, ça ne résout aucun problème réel"],
+ sc:[[0,2,0,1,0],[0,1,0,1,0],[2,0,2,0,2],[1,0,1,1,1]]},
+
+{th:"École",
+ q:"La cantine scolaire doit être gratuite pour tous les enfants de Marseille.",
+ opts:["Oui, alimentation = droit universel","Oui, pour les familles sous un certain seuil","Non, les familles aisées doivent contribuer","Non, l'offre actuelle est suffisante"],
+ sc:[[2,1,0,1,1],[1,2,2,1,2],[2,2,2,0,2],[0,0,0,2,0]]},
+
+{th:"École",
+ q:"L'apprentissage renforcé de l'anglais dès le CP est une priorité pour l'attractivité de Marseille.",
+ opts:["Oui, c'est une ville internationale","Oui, mais sans délaisser les autres matières","Non, la maîtrise du français prime","Non, ce n'est pas du ressort de la mairie"],
+ sc:[[0,2,0,1,1],[1,1,0,2,2],[0,0,1,0,1],[1,1,1,1,0]]},
+
+{th:"École",
+ q:"La mairie doit lutter activement contre l'entrisme idéologique (islamisme, identitarisme) dans les établissements scolaires.",
+ opts:["Oui, vigilance républicaine indispensable","Oui, mais avec mesure et sans stigmatisation","Non, cette rhétorique est stigmatisante","Pas d'opinion"],
+ sc:[[1,2,0,2,1],[1,1,0,2,2],[2,0,2,0,2],[0,0,0,0,0]]},
+
+// ENVIRONNEMENT (4)
+{th:"Environnement",
+ q:"Une ceinture verte de plantations anti-incendies doit être créée en périphérie de Marseille.",
+ opts:["Oui, urgence face au risque incendie","Oui, mais en coordination avec l'État","La sécurité urbaine est plus urgente","Ce n'est pas une priorité municipale"],
+ sc:[[2,1,0,1,1],[1,2,1,2,2],[2,2,2,1,2],[0,0,0,1,0]]},
+
+{th:"Environnement",
+ q:"Les quais du port de Marseille doivent être électrifiés pour que les bateaux de croisière coupent leurs moteurs à quai.",
+ opts:["Oui, urgence sanitaire pour les habitants","Oui, mais c'est le Grand Port Maritime qui doit agir","Non, l'économie portuaire prime","Sans opinion"],
+ sc:[[2,1,0,1,2],[1,2,1,2,2],[0,1,0,0,0],[-1,-1,-1,-1,-1]]},
+
+{th:"Environnement",
+ q:"La mairie doit financer la rénovation thermique (isolation) des logements privés dégradés.",
+ opts:["Oui, les factures énergétiques écrasent les ménages modestes","Oui, avec des aides conditionnelles","Non, c'est à l'ANAH (État) de le faire","Non, pas de rôle municipal là-dedans"],
+ sc:[[2,1,0,2,1],[1,2,1,2,2],[2,2,2,1,2],[0,0,0,1,0]]},
+
+{th:"Environnement",
+ q:"Des zones agricoles et fermes urbaines péri-urbaines doivent être développées pour l'alimentation locale.",
+ opts:["Oui, souveraineté alimentaire et emplois locaux","Oui, modestement","Non, le foncier est trop cher","Sans opinion"],
+ sc:[[1,1,0,1,1],[1,2,1,2,2],[1,1,1,1,1],[-1,-1,-1,-1,-1]]},
+
+// SOCIAL (5)
+{th:"Social",
+ q:"Marseille doit créer son premier EHPAD public — elle est la seule grande ville de France à ne pas en avoir.",
+ opts:["Oui, c'est honteux qu'il n'en existe pas","Oui, en partenariat public-privé","Non, les EHPAD privés existants suffisent","Ce n'est pas du ressort de la mairie"],
+ sc:[[2,1,0,2,0],[1,2,1,2,1],[0,0,1,0,0],[0,0,0,1,0]]},
+
+{th:"Social",
+ q:"La mairie doit créer une « Cité des femmes » pour centraliser les associations d'aide aux victimes de violences.",
+ opts:["Oui, les femmes violentées méritent une structure dédiée","Oui, mais des permanences mobiles suffisent","Non, les structures existent déjà","Sans opinion"],
+ sc:[[2,1,0,1,0],[1,2,1,2,1],[0,0,1,0,1],[-1,-1,-1,-1,-1]]},
+
+{th:"Social",
+ q:"Des guichets d'accès aux droits dans chaque quartier doivent être (re)créés pour accompagner les Marseillais dans leurs démarches.",
+ opts:["Oui, service public de base","Quelques points stratégiques suffisent","Le numérique remplace ces services","Non"],
+ sc:[[2,1,0,2,2],[1,2,1,1,1],[0,0,1,1,0],[0,0,0,0,0]]},
+
+{th:"Social",
+ q:"Un observatoire municipal des discriminations avec permanence juridique gratuite doit être créé.",
+ opts:["Oui, Marseille est une des villes les plus ségrégées de France","Oui, sous condition d'efficacité","Non, les structures existent (Défenseur des droits)","Sans opinion"],
+ sc:[[2,0,0,1,1],[1,1,2,1,2],[0,1,2,0,1],[-1,-1,-1,-1,-1]]},
+
+{th:"Social",
+ q:"La mairie doit financer des maraudes de nuit pour secourir les sans-abri et les personnes en détresse.",
+ opts:["Oui, urgence humanitaire","Oui, en complément de l'État et du département","Non, c'est du ressort du SAMU social (État)","Sans opinion"],
+ sc:[[2,1,0,1,2],[1,2,1,2,2],[1,1,1,1,1],[-1,-1,-1,-1,-1]]},
+
+// ÉCONOMIE (4)
+{th:"Économie",
+ q:"La taxe foncière doit être baissée d'au moins 20% pour alléger la charge des propriétaires marseillais.",
+ opts:["Oui, Marseille taxe trop","Oui, mais de façon ciblée (petits propriétaires)","Non, la mairie a besoin de ces recettes","Non, les services publics passent avant"],
+ sc:[[0,2,0,2,0],[1,1,0,2,1],[2,0,2,0,2],[1,0,1,1,1]]},
+
+{th:"Économie",
+ q:"Un plan de revitalisation de la Canebière (préemption des locaux vacants, attractivité) doit être une priorité.",
+ opts:["Oui, c'est le cœur de la ville","Oui, parmi d'autres priorités","Non, les quartiers populaires d'abord","Non, le marché fera le travail"],
+ sc:[[1,2,0,2,2],[2,2,1,2,2],[0,0,1,1,0],[0,0,0,1,0]]},
+
+{th:"Économie",
+ q:"La mairie doit favoriser les entreprises locales dans ses marchés publics, même si ce n'est pas le moins-disant.",
+ opts:["Oui, circuit court et emploi local","Oui, dans le respect du droit européen","Non, le moins-disant protège les finances publiques","Non, contraire à la concurrence libre"],
+ sc:[[2,1,0,2,2],[1,2,1,2,2],[1,1,2,1,1],[0,0,0,0,0]]},
+
+{th:"Économie",
+ q:"Il faut attirer des sièges sociaux d'entreprises internationales à Marseille comme levier de création d'emplois.",
+ opts:["Oui, priorité économique majeure","Oui, mais pas au détriment des PME locales","Non, priorité aux TPE/PME marseillaises","Non, le tourisme est suffisant comme moteur"],
+ sc:[[1,2,0,2,2],[1,1,1,2,2],[0,0,1,1,1],[1,0,0,1,0]]},
+
+// GOUVERNANCE (4)
+{th:"Gouvernance",
+ q:"Les conseillers municipaux absents sans justification doivent perdre leur indemnité.",
+ opts:["Oui, déontologie de base","Oui, avec un système graduel","Non, cela s'applique déjà","Non, atteinte à l'indépendance des élus"],
+ sc:[[1,1,0,1,2],[1,2,1,1,2],[0,0,1,0,1],[0,0,1,1,0]]},
+
+{th:"Gouvernance",
+ q:"La Métropole Aix-Marseille-Provence doit être supprimée et ses compétences rendues à la Ville.",
+ opts:["Oui, elle dépossède Marseille de ses compétences","Oui, à réformer en profondeur","Non, elle permet des économies d'échelle","Non, son périmètre est pertinent"],
+ sc:[[0,0,2,0,1],[1,1,2,0,2],[2,2,0,0,2],[0,0,0,2,0]]},
+
+{th:"Gouvernance",
+ q:"Des référendums d'initiative locale doivent permettre aux Marseillais de décider directement sur certaines questions.",
+ opts:["Oui, démocratie participative essentielle","Oui, sur des sujets définis à l'avance","Non, les élus sont là pour décider","Non, risque populiste"],
+ sc:[[2,1,0,1,2],[1,2,2,1,2],[0,0,0,0,0],[0,0,0,1,0]]},
+
+// SOCIÉTÉ (4)
+{th:"Société",
+ q:"La mairie doit lancer un plan de lutte contre le protoxyde d'azote (gaz hilarant) très répandu chez les jeunes.",
+ opts:["Oui, porte d'entrée vers d'autres drogues","Oui, sensibilisation suffira","Non, exagéré par rapport aux autres priorités","Sans opinion"],
+ sc:[[1,1,0,1,2],[1,2,1,2,2],[1,1,1,1,1],[-1,-1,-1,-1,-1]]},
+
+{th:"Société",
+ q:"Marseille doit s'imposer comme une grande ville culturelle méditerranéenne (cinéma, arts, musique locale).",
+ opts:["Oui, identité et rayonnement","Oui, mais le social avant la culture","Non, trop coûteux et élitiste","Non, c'est secondaire face aux urgences"],
+ sc:[[2,2,0,2,2],[1,1,1,2,2],[1,1,2,1,1],[0,0,1,0,0]]},
+
+{th:"Société",
+ q:"L'île du Frioul doit être davantage aménagée pour le tourisme (hôtel, musée, écovillage).",
+ opts:["Oui, ressource touristique sous-exploitée","Oui, modestement pour préserver le site","Non, préserver le caractère naturel","Sans opinion"],
+ sc:[[0,1,0,1,2],[1,2,1,2,2],[0,0,1,1,1],[-1,-1,-1,-1,-1]]},
+
+{th:"Société",
+ q:"Le bilan de Benoît Payan à la tête de la ville depuis 2020 est globalement positif.",
+ opts:["Oui, il a redressé la barre","Oui, mais avec des déceptions (propreté, sécurité)","Non, peu de changements visibles","Non, bilan négatif sur les points essentiels"],
+ sc:[[2,0,0,1,1],[1,1,1,2,2],[0,2,2,0,0],[0,0,1,0,1]]},
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let cur=0;
+const ans=new Array(Q.length).fill(null);
+
+function startQuiz(){
+  document.getElementById('s-intro').classList.add('hidden');
+  document.getElementById('s-quiz').classList.remove('hidden');
+  document.getElementById('prog-strip').classList.add('on');
+  showQ();
+}
+
+let transitioning=false;
+
+function showQ(){
+  const q=Q[cur];
+  const questionIndex=cur; // capture index at render time
+  document.getElementById('q-tag').textContent=`${IC[q.th]||'·'} ${q.th}  ·  ${cur+1} / ${Q.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  const od=document.getElementById('q-opts');
+  od.innerHTML='';
+  q.opts.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(ans[questionIndex]===i?' sel':'');
+    b.innerHTML=`<span class="opt-radio"></span><span>${t}</span>`;
+    // closure captures questionIndex and i — safe even if cur changes later
+    b.onclick=()=>pick(questionIndex, i);
+    od.appendChild(b);
+  });
+  const nn=document.getElementById('btn-next');
+  nn.disabled=ans[cur]===null;
+  nn.textContent=cur===Q.length-1?'Voir mes résultats →':'Suivant →';
+  const pb=document.getElementById('btn-prev');
+  pb.className=cur===0?'btn-nav ghost':'btn-nav';
+  document.getElementById('prog-fill').style.width=(cur/Q.length*100)+'%';
+  document.getElementById('prog-lbl').textContent=`${cur} / ${Q.length}`;
+  const w=document.getElementById('q-wrap');
+  w.style.animation='none';w.offsetHeight;w.style.animation='fadeUp .26s ease';
+  transitioning=false;
+}
+
+function pick(questionIndex, i){
+  // Always write to the correct question index, never to stale cur
+  ans[questionIndex]=i;
+  // Only update UI if we're still on that question
+  if(cur===questionIndex){
+    document.querySelectorAll('#q-opts .opt').forEach((b,idx)=>b.classList.toggle('sel',idx===i));
+    document.getElementById('btn-next').disabled=false;
+  }
+}
+function prevQ(){
+  if(transitioning||cur===0)return;
+  transitioning=true;
+  cur--;
+  showQ();
+}
+function nextQ(){
+  if(transitioning)return;
+  if(ans[cur]===null)return;
+  if(cur<Q.length-1){
+    transitioning=true;
+    cur++;
+    showQ();
+  } else {
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════
+function calcScores(){
+  const tot=C.map(()=>0),mx=C.map(()=>0);
+  Q.forEach((q,qi)=>{
+    const a=ans[qi];if(a===null)return;
+    q.sc[a].forEach((s,ci)=>{if(s>=0){tot[ci]+=s;mx[ci]+=2;}});
+  });
+  return C.map((c,i)=>({...c,index:i,score:mx[i]>0?Math.round(tot[i]/mx[i]*100):0})).sort((a,b)=>b.score-a.score);
+}
+
+function calcTheme(ci){
+  const m={};
+  Q.forEach((q,qi)=>{
+    const a=ans[qi];if(a===null)return;
+    if(!m[q.th])m[q.th]={t:0,x:0};
+    const s=q.sc[a][ci];
+    if(s>=0){m[q.th].t+=s;m[q.th].x+=2;}
+  });
+  return Object.entries(m).map(([n,d])=>({name:n,icon:IC[n]||'·',pct:d.x>0?Math.round(d.t/d.x*100):0})).sort((a,b)=>b.pct-a.pct);
+}
+
+function debriefForCand(ci){
+  const agree=[],partial=[],disagree=[];
+  Q.forEach((q,qi)=>{
+    const a=ans[qi];if(a===null)return;
+    const s=q.sc[a][ci];
+    // find candidate's strongest position (highest scoring option for them)
+    let bestScore=-Infinity,bestOpt=0;
+    q.sc.forEach((row,oi)=>{if(row[ci]>bestScore){bestScore=row[ci];bestOpt=oi;}});
+    const entry={
+      theme:q.th,
+      question:q.q,
+      yourAnswer:q.opts[a],
+      candBestOpt:q.opts[bestOpt],
+      candBestScore:bestScore
+    };
+    if(s===2)agree.push(entry);
+    else if(s===1)partial.push(entry);
+    else if(s===0)disagree.push(entry);
+  });
+  return{agree,partial,disagree};
+}
+
+// ═══════════════════════════════════════════
+// RENDER RESULTS
+// ═══════════════════════════════════════════
+function showResults(){
+  document.getElementById('s-quiz').classList.add('hidden');
+  document.getElementById('prog-strip').classList.remove('on');
+  document.getElementById('s-results').classList.remove('hidden');
+
+  const ranked=calcScores();
+  window.lastRanked=ranked;
+  const w=ranked[0];
+
+  document.getElementById('res-sub').textContent=`Basé sur vos ${Q.filter((_,i)=>ans[i]!==null).length} réponses sur ${Q.length} questions`;
+
+  renderRanking(ranked,w);
+  renderDebrief(ranked);
+  renderFiches(ranked);
+  setTimeout(()=>drawRadar(ranked),200);
+  window.scrollTo(0,0);
+}
+
+function renderRanking(ranked,w){
+  const list=document.getElementById('results-list');
+  list.innerHTML='';
+  ranked.forEach((c,r)=>{
+    const ini=c.name.split(' ').map(x=>x[0]).join('');
+    if(r===0){
+      list.innerHTML+=`<div class="winner"><div class="win-lbl">✦ Meilleur match</div><div class="win-top"><div class="av" style="background:${c.color}">${ini}</div><div class="cm"><h3>${c.name}</h3><div class="party">${c.party}</div></div><div><div class="sc-big" style="color:${c.color}">${c.score}%</div><div class="sc-lbl">compatibilité</div></div></div><div class="mbar"><div class="mfill" style="width:${c.score}%;background:${c.color}"></div></div></div>`;
+    } else {
+      list.innerHTML+=`<div class="other"><div class="rnum">${r+1}</div><div class="av" style="background:${c.color};width:36px;height:36px;font-size:.8rem">${ini}</div><div class="oi"><h4>${c.name}</h4><div style="font-size:.7rem;color:var(--sub)">${c.party}</div><div class="obar"><div class="ofill" style="width:${c.score}%;background:${c.color}"></div></div></div><div class="opct" style="color:${c.color}">${c.score}%</div></div>`;
+    }
+  });
+
+  // Theme for winner
+  const themes=calcTheme(w.index);
+  document.getElementById('theme-grid').innerHTML=themes.map(t=>`<div class="trow"><div class="tlbl">${t.icon} ${t.name}</div><div class="tbar"><div class="tfill" style="width:${t.pct}%;background:${w.color}"></div></div><div class="tpct">${t.pct}%</div></div>`).join('');
+}
+
+function renderDebrief(ranked){
+  const w=ranked[0];
+  document.getElementById('debrief-intro').innerHTML=
+    `Votre meilleur match est <strong style="color:${w.color}">${w.name}</strong> avec <strong>${w.score}%</strong> de compatibilité. Voici l'analyse détaillée de vos accords et désaccords avec chaque candidat.`;
+
+  const dl=document.getElementById('debrief-list');
+  dl.innerHTML='';
+
+  ranked.forEach((c,ri)=>{
+    const ini=c.name.split(' ').map(x=>x[0]).join('');
+    const db=debriefForCand(c.index);
+    const nAgree=db.agree.length, nPartial=db.partial.length, nDisagree=db.disagree.length;
+
+    let body='';
+
+    function renderItems(items, cls){
+      let h='';
+      items.forEach(x=>{
+        h+=`<div class="dc-item ${cls}">
+          <span class="dc-item-icon">${IC[x.theme]||'·'}</span>
+          <span class="dc-item-text">
+            <span class="dc-q">${x.question}</span>
+            <span class="dc-row">
+              <span class="dc-badge you">👤 Vous : ${x.yourAnswer}</span>
+            </span>
+            <span class="dc-row">
+              <span class="dc-badge cand">🏛 Candidat : ${x.candBestOpt}</span>
+            </span>
+          </span>
+        </div>`;
+      });
+      return h;
+    }
+    if(db.agree.length){
+      body+=`<div class="dc-section"><div class="dc-section-title">✅ Accord fort (${nAgree})</div><div class="dc-list">`;
+      body+=renderItems(db.agree,'agree');
+      body+=`</div></div>`;
+    }
+    if(db.partial.length){
+      body+=`<div class="dc-section"><div class="dc-section-title">🟡 Convergence partielle (${nPartial})</div><div class="dc-list">`;
+      body+=renderItems(db.partial,'neutral');
+      body+=`</div></div>`;
+    }
+    if(db.disagree.length){
+      body+=`<div class="dc-section"><div class="dc-section-title">❌ Désaccord (${nDisagree})</div><div class="dc-list">`;
+      body+=renderItems(db.disagree,'disagree');
+      body+=`</div></div>`;
+    }
+
+    // Verdict synthesis
+    let verdict='';
+    if(c.score>=70)verdict=`<strong>Forte convergence.</strong> Vous partagez l'essentiel de sa vision pour Marseille.`;
+    else if(c.score>=50)verdict=`<strong>Convergence modérée.</strong> Vous vous rejoignez sur des points clés mais avez des divergences significatives.`;
+    else if(c.score>=35)verdict=`<strong>Convergence faible.</strong> Quelques points communs mais des désaccords profonds sur des enjeux majeurs.`;
+    else verdict=`<strong>Faible compatibilité.</strong> Vos visions divergent fortement sur la plupart des sujets.`;
+
+    body+=`<div style="background:var(--bg);border-radius:10px;padding:12px;font-size:.82rem;color:var(--sub);margin-top:4px">${verdict}</div>`;
+
+    dl.innerHTML+=`
+    <div class="debrief-cand">
+      <div class="dc-head" onclick="toggleDebrief(this)">
+        <div class="av" style="background:${c.color};width:38px;height:38px;font-size:.82rem;flex-shrink:0">${ini}</div>
+        <div style="flex:1"><div style="font-size:.9rem;font-weight:700">${c.name}</div><div style="font-size:.72rem;color:var(--sub)">${c.party}</div></div>
+        <div class="dc-score-pill" style="background:${c.color}">${c.score}%</div>
+        <div class="dc-chevron">▼</div>
+      </div>
+      <div class="dc-body${ri===0?' open':''}">${body}</div>
+    </div>`;
+  });
+}
+
+function toggleDebrief(head){
+  const body=head.nextElementSibling;
+  const chev=head.querySelector('.dc-chevron');
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function renderFiches(ranked){
+  const fl=document.getElementById('fiches-list');
+  fl.innerHTML='';
+  ranked.forEach(c=>{
+    const ini=c.name.split(' ').map(x=>x[0]).join('');
+    const themes=calcTheme(c.index);
+    const top3themes=themes.slice(0,3);
+
+    fl.innerHTML+=`
+    <div class="fiche">
+      <div class="fiche-head">
+        <div class="av" style="background:${c.color}">${ini}</div>
+        <div class="fiche-title"><h3>${c.name}</h3><div class="party">${c.party}</div></div>
+      </div>
+      <div class="fiche-body">
+        <div class="fiche-slogan">"${c.slogan}"</div>
+        <div class="fiche-section">
+          <div class="fiche-section-lbl">Profil</div>
+          <p style="font-size:.82rem;color:var(--sub);line-height:1.6">${c.profil}</p>
+        </div>
+        <div class="fiche-section">
+          <div class="fiche-section-lbl">Mesures phares</div>
+          <div class="fiche-pills">${c.priorites.map(p=>`<div class="fpill">${p}</div>`).join('')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+          <div class="fiche-section">
+            <div class="fiche-section-lbl" style="color:var(--green)">✅ Points forts</div>
+            <div class="fiche-pills">${c.pour.map(p=>`<div class="fpill" style="background:#EDF7EE;border-color:#B0D9B8">${p}</div>`).join('')}</div>
+          </div>
+          <div class="fiche-section">
+            <div class="fiche-section-lbl" style="color:#C0392B">⚠️ Points faibles</div>
+            <div class="fiche-pills">${c.contre.map(p=>`<div class="fpill" style="background:#FEF0F0;border-color:#F0B0B0">${p}</div>`).join('')}</div>
+          </div>
+        </div>
+        <div class="fiche-section" style="margin-top:14px">
+          <div class="fiche-section-lbl">Vos thèmes en commun</div>
+          ${top3themes.map(t=>`<div class="trow" style="margin-bottom:8px"><div class="tlbl">${t.icon} ${t.name}</div><div class="tbar"><div class="tfill" style="width:${t.pct}%;background:${c.color}"></div></div><div class="tpct">${t.pct}%</div></div>`).join('')}
+        </div>
+        <div class="fiche-score-row">
+          <div class="fiche-score-lbl">Votre compatibilité globale avec ${c.short}</div>
+          <div class="fiche-score-val" style="color:${c.color}">${c.score}%</div>
+          <div class="fiche-bar"><div class="fiche-bar-fill" style="width:${c.score}%;background:${c.color}"></div></div>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+function drawRadar(ranked){
+  const cv=document.getElementById('radarChart');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-30;
+  const labels=Object.keys(IC),N=labels.length;
+  ctx.clearRect(0,0,W,H);
+  [.25,.5,.75,1].forEach(r=>{
+    ctx.beginPath();
+    labels.forEach((_,i)=>{const a=(i/N)*2*Math.PI-Math.PI/2;const x=cx+R*r*Math.cos(a),y=cy+R*r*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.closePath();ctx.strokeStyle='#E8E4DE';ctx.lineWidth=1;ctx.stroke();
+  });
+  labels.forEach((_,i)=>{
+    const a=(i/N)*2*Math.PI-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));
+    ctx.strokeStyle='#E8E4DE';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='10px Inter,sans-serif';ctx.fillStyle='#6E6E73';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(Object.values(IC)[i],cx+(R+15)*Math.cos(a),cy+(R+15)*Math.sin(a));
+  });
+  function ts(ci,th){let t=0,m=0;Q.forEach((q,qi)=>{if(q.th!==th)return;const a=ans[qi];if(a===null)return;const s=q.sc[a][ci];if(s>=0){t+=s;m+=2;}});return m>0?t/m:0;}
+  ranked.slice(0,3).forEach((c,ri)=>{
+    ctx.beginPath();
+    labels.forEach((l,i)=>{const a=(i/N)*2*Math.PI-Math.PI/2;const v=ts(c.index,l);const x=cx+R*v*Math.cos(a),y=cy+R*v*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.closePath();ctx.fillStyle=c.color+'22';ctx.fill();
+    ctx.strokeStyle=c.color;ctx.lineWidth=ri===0?2:1.5;ctx.setLineDash(ri===0?[]:[4,3]);ctx.stroke();ctx.setLineDash([]);
+  });
+  document.getElementById('r-legend').innerHTML=ranked.slice(0,3).map(c=>`<div class="rleg"><div class="rdot" style="background:${c.color}"></div>${c.short} ${c.score}%</div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+function switchTab(id,btn){
+  ['ranking','debrief','fiches'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==id);
+  });
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// SHARE
+// ═══════════════════════════════════════════
+function buildText(){
+  const r=window.lastRanked||[];
+  return['🗳 Vote Marseille 2026 — Mon résultat','',
+    ...r.map((c,i)=>`${['🥇','🥈','🥉','4.','5.'][i]} ${c.name} : ${c.score}%`),
+    '','Fais le test → envoie-toi le fichier marseille-vote.html'].join('\n');
+}
+function copyResult(){
+  navigator.clipboard.writeText(buildText()).then(()=>{
+    const b=document.getElementById('btn-copy');
+    b.textContent='✓ Copié !';b.classList.add('copied');
+    setTimeout(()=>{b.textContent='📋 Copier mon résultat';b.classList.remove('copied');},2500);
+  });
+}
+function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent(buildText()),'_blank');}
+function shareMail(){window.open('mailto:?subject=Vote Marseille 2026 — Fais le test !&body='+encodeURIComponent(buildText()),'_blank');}
+function restart(){ans.fill(null);cur=0;document.getElementById('s-results').classList.add('hidden');document.getElementById('s-intro').classList.remove('hidden');window.scrollTo(0,0);}
+</script>
+</body>
+</html>
